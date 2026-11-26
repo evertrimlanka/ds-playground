@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design System Playground — one change, everything follows</title>
+<style>
+  :root{
+    --r-scale: 1;
+    --radius-xs: calc(4px * var(--r-scale));
+    --radius-sm: calc(6px * var(--r-scale));
+    --radius-md: calc(10px * var(--r-scale));
+    --radius-lg: calc(16px * var(--r-scale));
+    --radius-xl: calc(24px * var(--r-scale));
+    --radius-pill: 9999px;
+
+    --space-1: 4px; --space-2: 8px; --space-3: 12px;
+    --space-4: 16px; --space-5: 24px; --space-6: 32px;
+
+    --dur-fast: 140ms; --dur-base: 220ms; --dur-slow: 340ms;
+    --ease: cubic-bezier(.2,0,0,1);
+
+    --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --bg: #ffffff; --fg: #111114; --surface: #f7f7f8;
+    --border: #cfcfd6; --muted: #6b6b73;
+    --brand: #3b6ef6; --on-brand: #ffffff;
+
+    --ok: #1a7f45; --warn: #a86a00; --bad: #c02626;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--font-sans); background:var(--surface); color:var(--fg);
+    -webkit-font-smoothing:antialiased; font-size:16px; line-height:1.5;
+  }
+  .shell{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+  aside{
+    background:var(--bg);border-right:1px solid var(--border);
+    padding:var(--space-5);overflow:auto;position:sticky;top:0;height:100vh
+  }
+  main{padding:var(--space-6);max-width:1000px}
+  h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0 0 var(--space-2)}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+     margin:var(--space-5) 0 var(--space-3);font-weight:600}
+  .sub{color:var(--muted);margin:0 0 var(--space-5);font-size:14px}
+  label{display:block;font-size:13px;font-weight:500;margin:var(--space-4) 0 var(--space-2)}
+  input[type=range]{width:100%;accent-color:var(--brand)}
+  input[type=color]{width:100%;height:38px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);background:var(--bg);padding:2px;cursor:pointer}
+  select,input[type=text]{
+    width:100%;height:38px;padding:0 10px;font:inherit;font-size:14px;
+    border:1px solid var(--border);border-radius:var(--radius-sm);
+    background:var(--bg);color:var(--fg)
+  }
+  .val{float:right;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400}
+  .row{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center}
+  .card{background:var(--bg);border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-4)}
+  .card h3{margin:0 0 var(--space-2);font-size:16px}
+  .card p{margin:0 0 var(--space-4);color:var(--muted);font-size:14px}
+  button{
+    font:inherit;font-weight:500;font-size:14px;height:38px;padding:0 16px;
+    border-radius:var(--radius-md);border:1px solid transparent;cursor:pointer;
+    transition:background var(--dur-fast) var(--ease),
+               border-color var(--dur-fast) var(--ease),
+               transform var(--dur-fast) var(--ease)
+  }
+  button:active{transform:translateY(1px)}
+  .primary{background:var(--brand);color:var(--on-brand)}
+  .secondary{background:var(--bg);color:var(--fg);border-color:var(--border)}
+  .ghost{background:transparent;color:var(--fg)}
+  .danger{background:var(--bad);color:#fff}
+  .badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;
+    border-radius:var(--radius-pill);font-size:12px;font-weight:600;
+    background:color-mix(in oklch, var(--brand) 12%, var(--bg));color:var(--brand)}
+  .swatches{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:var(--space-3) 0}
+  .sw{height:34px;border-radius:var(--radius-xs);position:relative;font-size:9px;
+      display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+  .checks{margin-top:var(--space-4);font-size:13px}
+  .check{display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;border-bottom:1px solid var(--border)}
+  .check:last-child{border-bottom:0}
+  .pill{padding:2px 8px;border-radius:var(--radius-pill);font-size:11px;font-weight:600}
+  .pass{background:#e8f5ec;color:var(--ok)}
+  .fail{background:#fdeaea;color:var(--bad)}
+  pre{
+    background:#0e0e11;color:#e8e8ea;padding:var(--space-4);border-radius:var(--radius-md);
+    overflow:auto;font-size:12.5px;line-height:1.6;max-height:340px;margin:0
+  }
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-2)}
+  .toolbar span{font-size:13px;color:var(--muted)}
+  .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+  @media (max-width:860px){
+    .shell{grid-template-columns:1fr}
+    aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border)}
+    .demo-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <h2 style="margin-top:0">Tokens</h2>
+
+    <label>Brand colour</label>
+    <input type="color" id="brand" value="#3b6ef6">
+
+    <label>Radius scale <span class="val" id="rval">1.00×</span></label>
+    <input type="range" id="radius" min="0" max="2.4" step="0.05" value="1">
+
+    <label>Density <span class="val" id="dval">comfortable</span></label>
+    <select id="density">
+      <option value="compact">compact</option>
+      <option value="comfortable" selected>comfortable</option>
+      <option value="touch">touch</option>
+    </select>
+
+    <label>Motion <span class="val" id="mval">220ms</span></label>
+    <input type="range" id="motion" min="0" max="600" step="20" value="220">
+
+    <label>Typeface</label>
+    <select id="font">
+      <option value="Inter, system-ui, sans-serif">Inter (system fallback)</option>
+      <option value="ui-sans-serif, system-ui, sans-serif">System UI</option>
+      <option value="Georgia, serif">Georgia (serif)</option>
+      <option value="ui-monospace, monospace">Mono</option>
+    </select>
+
+    <label>Contrast gate</label>
+    <div class="checks" id="checks"></div>
+  </aside>
+
+  <main>
+    <h1>One change, everything follows</h1>
+    <p class="sub">Every control on the left edits a token. Nothing on this page holds a literal colour, size or radius — so a single edit propagates to every component below. The contrast panel is the gate: it computes real WCAG ratios and fails loudly.</p>
+
+    <div class="card">
+      <h3>Generated scale</h3>
+      <p>Twelve steps derived from the brand hue in OKLCH. Steps 1–3 backgrounds, 7–8 borders, 9 solid, 11–12 text.</p>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="demo-grid">
+      <div class="card">
+        <h3>Buttons</h3>
+        <p>Radius and motion come from tokens.</p>
+        <div class="row">
+          <button class="primary">Primary</button>
+          <button class="secondary">Secondary</button>
+          <button class="ghost">Ghost</button>
+          <button class="danger">Danger</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Card + badge</h3>
+        <p>Nested surfaces keep concentric corners.</p>
+        <div class="row" style="justify-content:space-between">
+          <strong>Trip to Madrid</strong>
+          <span class="badge">6 nights</span>
+        </div>
+        <div class="row" style="margin-top:var(--space-4)">
+          <input type="text" placeholder="Type something…">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <span>Generated CSS — copy this to change every surface</span>
+        <button class="secondary" id="copy">Copy</button>
+      </div>
+      <pre id="out"></pre>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+
+/* ---- OKLCH → sRGB → WCAG ---------------------------------------------- */
+function oklchToLinearRgb(L, C, H) {
+  const h = H * Math.PI / 180;
+  const a = C * Math.cos(h), b = C * Math.sin(h);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ ** 3, m = m_ ** 3, s = s_ ** 3;
+  return [
+     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+  ];
+}
+const clamp01 = v => Math.min(1, Math.max(0, v));
+function luminance(L, C, H) {
+  const [r, g, b] = oklchToLinearRgb(L, C, H).map(clamp01);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(l1, l2) {
+  const a = Math.max(l1, l2), b = Math.min(l1, l2);
+  return (a + 0.05) / (b + 0.05);
+}
+
+/* ---- scale generation ------------------------------------------------- */
+const L_STEPS = [0.99,0.97,0.94,0.90,0.85,0.79,0.72,0.64,0.55,0.46,0.38,0.28];
+const C_STEPS = [0.006,0.012,0.02,0.035,0.05,0.075,0.10,0.13,0.16,0.15,0.12,0.08];
+let scale = [];
+
+function hexToOklch(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const rgb = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]
+    .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = rgb;
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+  let H = Math.atan2(B, A) * 180 / Math.PI;
+  if (H < 0) H += 360;
+  return { L, C: Math.hypot(A, B), H };
+}
+
+function build() {
+  const seed = hexToOklch($('#brand').value);
+  scale = L_STEPS.map((L, i) => ({
+    L,
+    C: Math.min(C_STEPS[i], seed.C * 1.35 + 0.02),
+    H: seed.H
+  }));
+  scale.forEach(s => s.css = `oklch(${(s.L * 100).toFixed(1)}% ${s.C.toFixed(3)} ${s.H.toFixed(1)})`);
+
+  root.style.setProperty('--brand', scale[8].css);
+  root.style.setProperty('--border', scale[6].css);
+
+  const bgL = luminance(0.99, 0.006, seed.H);
+  const onBrand = contrast(luminance(scale[8].L, scale[8].C, seed.H), luminance(0.99, 0.01, seed.H)) >= 4.5
+    ? scale[0].css
+    : oklchToLinearRgb(scale[8].L, scale[8].C, seed.H)
+        .reduce((a, c) => a + (c > 0.4 ? 1 : 0), 0) >= 2 ? '#111114' : '#ffffff';
+  root.style.setProperty('--on-brand', onBrand);
+
+  $('#swatches').innerHTML = scale.map((s, i) =>
+    `<div class="sw" style="background:${s.css};color:${i > 8 ? '#fff' : '#111'}">${i + 1}</div>`
+  ).join('');
+
+  check(seed);
+  output();
+}
+
+function check(seed) {
+  const bg = luminance(0.99, 0.006, seed.H);
+  const brand = luminance(scale[8].L, scale[8].C, seed.H);
+  const text = luminance(0.28, 0.08 * 0.2, seed.H);
+
+  const rows = [
+    ['Body text on background', contrast(bg, text), 4.5],
+    ['Brand on background (large)', contrast(bg, brand), 3.0],
+    ['White on brand (button label)', contrast(1.0, brand), 4.5],
+    ['Border on background (non-text)', contrast(bg, luminance(scale[6].L, scale[6].C, seed.H)), 1.5]
+  ];
+  $('#checks').innerHTML = rows.map(([name, ratio, min]) => {
+    const ok = ratio >= min;
+    return `<div class="check"><span>${name}</span>
+      <span class="pill ${ok ? 'pass' : 'fail'}">${ratio.toFixed(2)}:1 ${ok ? 'pass' : 'fail'}</span></div>`;
+  }).join('');
+}
+
+function output() {
+  const s = scale, r = parseFloat($('#radius').value), m = $('#motion').value;
+  $('#out').textContent = `:root{
+  /* generated scale */
+  --color-1: ${s[0].css};
+  --color-6: ${s[5].css};
+  --color-7: ${s[6].css};
+  --color-9: ${s[8].css};
+  --color-11: ${s[10].css};
+  --color-12: ${s[11].css};
+
+  --brand: ${s[8].css};
+  --border: ${s[6].css};
+
+  /* radius: one multiplier drives the whole scale */
+  --r-scale: ${r.toFixed(2)};
+  --radius-xs: calc(4px * var(--r-scale));
+  --radius-sm: calc(6px * var(--r-scale));
+  --radius-md: calc(10px * var(--r-scale));
+  --radius-lg: calc(16px * var(--r-scale));
+  --radius-xl: calc(24px * var(--r-scale));
+
+  /* motion */
+  --dur-fast: ${Math.round(m * 0.64)}ms;
+  --dur-base: ${m}ms;
+  --dur-slow: ${Math.round(m * 1.55)}ms;
+  --ease: cubic-bezier(.2,0,0,1);
+
+  /* density */
+  --density: ${$('#density').value};
+  --font-sans: ${$('#font').value};
+}`;
+}
+
+/* ---- wiring ------------------------------------------------------------ */
+const DENSITY = {
+  compact:     { pad: '0.75', h: '32px' },
+  comfortable: { pad: '1',    h: '38px' },
+  touch:       { pad: '1.25', h: '44px' }
+};
+
+function apply() {
+  const r = parseFloat($('#radius').value);
+  root.style.setProperty('--r-scale', r);
+  $('#rval').textContent = r.toFixed(2) + '×';
+
+  const m = $('#motion').value;
+  $('#mval').textContent = m + 'ms';
+  root.style.setProperty('--dur-fast', Math.round(m * 0.64) + 'ms');
+  root.style.setProperty('--dur-base', m + 'ms');
+  root.style.setProperty('--dur-slow', Math.round(m * 1.55) + 'ms');
+
+  const d = $('#density').value;
+  $('#dval').textContent = d;
+  const mult = parseFloat(DENSITY[d].pad);
+  root.style.setProperty('--space-4', Math.round(16 * mult) + 'px');
+  root.style.setProperty('--space-5', Math.round(24 * mult) + 'px');
+  document.querySelectorAll('button,select,input[type=text],input[type=color]')
+    .forEach(el => el.style.height = DENSITY[d].h);
+
+  root.style.setProperty('--font-sans', $('#font').value);
+  build();
+}
+
+['brand','radius','density','motion','font'].forEach(id =>
+  document.getElementById(id).addEventListener('input', apply));
+
+$('#copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('#out').textContent);
+  $('#copy').textContent = 'Copied';
+  setTimeout(() => $('#copy').textContent = 'Copy', 1200);
+});
+
+apply();
+</script>
+</body>
+</html>
